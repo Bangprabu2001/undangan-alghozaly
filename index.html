@@ -129,6 +129,12 @@ body.diam #angin{display:none}
 .orn.putar{animation-duration:40s}
 .cover .mandala.putar{animation-duration:50s}
 .hit{overflow:hidden}
+/* perbaikan tombol sampul + musik */
+.cover{overflow-y:auto}
+.cover>*:not(.mandala):not(.langit):not(.lampu){flex-shrink:0}
+#buka{min-height:52px;line-height:1.4}
+#musik{position:fixed;right:10px;bottom:60px;z-index:40;width:42px;height:42px;border-radius:50%;border:2px solid var(--au);background:rgba(11,59,37,.85);color:#fff;font-size:1.1rem;cursor:pointer}
+#musik.mati{opacity:.65;text-decoration:line-through}
 </style>
 </head>
 <body class="kunci">
@@ -226,6 +232,8 @@ body.diam #angin{display:none}
 </footer>
 </main>
 <button id="jeda" hidden aria-label="Jeda atau jalankan animasi" title="Jeda animasi">⏸</button>
+<audio id="lagu" src="musik.mp3" loop preload="auto"></audio>
+<button id="musik" hidden aria-label="Matikan musik">♫</button>
 <div id="lb" hidden><img alt="Pamflet acara"></div>
 <script>
 const MAPS='https://www.canvaqr.com/RGZz6gapl_';
@@ -249,7 +257,13 @@ document.querySelectorAll('.langit').forEach(el=>{for(let i=0;i<+el.dataset.n;i+
  b.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*el.dataset.h+'%;animation-delay:-'+Math.random()*3+'s;animation-duration:'+(2+Math.random()*3)+'s';el.append(b)}
  if(el.parentElement.classList.contains('cover'))el.style.cssText='position:absolute;inset:0;pointer-events:none'});
 function buka(){$('jeda').hidden=false;$('isi').hidden=false;document.body.classList.remove('kunci');revealStart()}
-$('buka').onclick=()=>{buka();$('cover').classList.add('buka');scrollTo(0,0);setTimeout(()=>$('cover').hidden=true,1200)};
+let musikOn=true;
+const lagu=$('lagu'),tm=$('musik');
+function setel(){tm.classList.toggle('mati',!musikOn);tm.setAttribute('aria-label',musikOn?'Matikan musik':'Nyalakan musik');
+ if(musikOn&&!document.hidden)lagu.play().catch(()=>{musikOn=false;setel()});else lagu.pause()}
+tm.onclick=()=>{musikOn=!musikOn;setel()};
+document.addEventListener('visibilitychange',()=>{if(!tm.hidden)setel()});
+$('buka').onclick=()=>{tm.hidden=false;setel();buka();$('cover').classList.add('buka');scrollTo(0,0);setTimeout(()=>$('cover').hidden=true,1200)};
 $('jeda').onclick=()=>{const d=document.body.classList.toggle('diam');$('jeda').textContent=d?'▶':'⏸';$('jeda').title=d?'Jalankan animasi':'Jeda animasi'};
 const teks=n=>'Assalamu’alaikum'+(n?' '+n:'')+', kami mengundang Bapak/Ibu/Saudara/i pada Peringatan Isro’ & Mi’roj Nabi Muhammad ﷺ sekaligus Santunan Yatim, Sabtu 19 Desember 2026 pukul 08:00 WIB di Kediaman Rumah Abah Acang, Pandeglang.\nHadiri dan syiarkanlah.';
 $('bagi').onclick=async()=>{const d={title:document.title,text:teks(''),url:base};
